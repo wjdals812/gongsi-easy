@@ -4,13 +4,15 @@
 
 ## 현재 상태
 
-- 마지막 작업자: Cursor
-- 마지막 커밋: `2b73468` 종목별 공시 화면을 DB에 모인 공시만으로 추가
-- 진행 중 (건드리지 말 것): 없음. 워킹트리에 종목 화면과 무관한 수정이 있음 (`nuxt.config.ts`, `server/utils/collect.ts`, `server/utils/dart.ts`, `server/api/disclosures.get.ts`, `server/tasks/collect.ts`, `wrangler.jsonc`) — Cursor가 건드리지 않음
-- 구현된 것: 날짜별 공시 피드(`/`), DART 조회 + 7개 유형 원문 파싱, 문장 틀 기반 쉬운말, 10분 캐시, DB 저장, 10분마다 정기 수집, 종목별 화면(`/stock/[code]`)
-- 아직 없는 것: LLM 문장 다듬기, 배포
+- 마지막 작업자: Claude
+- 마지막 커밋: `1e00ed4` 인수인계 메모에 종목 화면 커밋 해시 기록 (이후 Claude 배포 작업 커밋 예정)
+- 진행 중 (건드리지 말 것): 없음
+- 구현된 것: 날짜별 공시 피드(`/`), DART 조회 + 7개 유형 원문 파싱, 문장 틀 기반 쉬운말, 10분 캐시, DB 저장, 10분마다 정기 수집, 종목별 화면(`/stock/[code]`), Cloudflare 배포
+- 아직 없는 것: LLM 문장 다듬기
+- 배포: https://gongsi-easy.jm-labs.workers.dev (Cloudflare Workers + D1 `gongsi-easy`, 크론 10분). `npm run deploy`로 배포
 - 화면 구조: `app/app.vue`(공통 스타일 + `<NuxtPage />`), `app/pages/index.vue`(피드), `app/pages/d/[rcept_no].vue`(상세), `app/pages/stock/[code].vue`(종목)
-- 피드 API는 DB만 읽는다. 단, 한 건도 없는 날짜(지난 날짜 처음 열람)는 그 자리에서 수집
+- 피드 API는 DB만 읽는다. 단 지난 날짜는 다 모을 때까지(`collected_days`) 열 때마다 이어서 수집, 오늘은 0건일 때만
+- 수집은 실행 1번에 DART 호출 45번까지(`CALL_BUDGET`, Cloudflare 무료 50번 제한). 남은 건 다음 실행에서
 
 ## 다음 할 일
 
@@ -27,8 +29,11 @@ README의 흐름(정기 수집 → DB 저장 → 화면은 DB 읽기만)과 지�
 4. [x] **종목별 화면 `/stock/[code]`** — Cursor 완료
    - API `server/api/stock/[code].get.ts`: `stock_code = ?` 후 `rows.map(toItem)`. DART 재조회 없음
    - 피드 회사명·상세 종목코드에서 이동. 카드는 피드와 같고 날짜만 추가. `disclosures_stock_code` 인덱스
-5. [ ] **배포** — 담당: Claude, 사용자 결정 필요
-   - Vercel / Cloudflare Pages 중 선택, DB(Turso / D1) 함께 결정
+5. [x] **배포** — Claude 완료 (Cloudflare Workers + D1)
+   - 로컬은 node:sqlite, 운영 빌드(`$production`)만 D1. 설정 `wrangler.jsonc` (크론은 `nuxt.config.ts`와 같은 식으로 직접 적어야 함)
+   - 주의: D1 exec는 한 줄에 한 문장 → `db.ts` 테이블 정의는 한 줄씩. DART는 User-Agent 없으면 막음 → `dart.ts`에서 붙임
+   - 주의: `nuxt build`가 pages + unctx 문제로 실패해서 `nuxt.config.ts`의 `vite.$server` 설정으로 우회 중
+   - DART 키는 Cloudflare 비밀값 `NUXT_DART_API_KEY`
 6. [ ] **LLM 문장 다듬기 (선택)** — 담당: Claude, 사용자 결정 필요
    - 지금 문장 틀로 충분하면 생략. 할 경우 숫자는 틀 그대로 두고 문장만, 공시 1건당 1회 후 DB 저장
 
@@ -37,6 +42,10 @@ README의 흐름(정기 수집 → DB 저장 → 화면은 DB 읽기만)과 지�
 - [ ] 무상증자 등 새 유형 추가 여부 — README "나중에": 1차 유형 반응 확인 후
 
 ## 기록
+
+### 2026-12-17 · Claude
+- 5번 배포 완료. 실제 서버에서 12/16 47건, 12/09 48건 상한 안에서 이어 수집 후 완료 기록 확인. 피드·상세·종목 화면 200
+- 수집 목록 조회를 주요사항보고(B)·거래소공시(I)로 좁힘 (12/08·10·16 실측: 대상 누락 0, 쪽수 16→13, 11→5, 6→3)
 
 ### 2026-12-17 · Cursor
 - 4번 종목 화면 완료. `/api/stock/123010`에서 MSDI 7건(날짜 내림차순), 없는 코드는 빈 목록, 6자리 아니면 400. 화면에서 회사명 → 종목 → 상세 → 종목코드, 유형 필터 확인

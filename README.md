@@ -42,10 +42,10 @@ DART 공시를 누구나 이해할 수 있는 쉬운 말로 풀어주는 서비�
 | 역할 | 선택 |
 |---|---|
 | 프레임워크 | Nuxt 4 (`server/api`로 키 보호) |
-| 정기 실행 | Nitro scheduled task 또는 GitHub Actions cron |
-| DB | SQLite 계열 (Turso / Cloudflare D1) |
+| 정기 실행 | Nitro scheduled task (Cloudflare 크론 10분) |
+| DB | 로컬 node:sqlite / 운영 Cloudflare D1 |
 | LLM | Claude Haiku 계열 |
-| 배포 | Vercel 또는 Cloudflare Pages |
+| 배포 | Cloudflare Workers |
 
 ## 화면
 
@@ -81,4 +81,7 @@ disclosures
 npm install
 # .env 에 NUXT_DART_API_KEY=발급받은키  (https://opendart.fss.or.kr 에서 발급)
 npm run dev
+
+# 배포 (Cloudflare Workers + D1). 처음 한 번: npx wrangler login
+npm run deploy
 ```

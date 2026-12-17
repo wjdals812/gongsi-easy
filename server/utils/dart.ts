@@ -1,3 +1,6 @@
+// DART는 User-Agent 가 없으면 error1.html 로 리다이렉트한다. Node fetch 는 자동으로 붙이지만 Cloudflare Workers 는 안 붙임
+const headers = { 'User-Agent': 'gongsi-easy' }
+
 interface DartResponse<T> {
   status: string // 000 정상, 013 데이터 없음
   message: string
@@ -9,6 +12,7 @@ interface DartResponse<T> {
 export async function dartGet<T>(api: string, query: Record<string, string | number>) {
   const { dartApiKey } = useRuntimeConfig()
   const res = await $fetch<DartResponse<T>>(`https://opendart.fss.or.kr/api/${api}.json`, {
+    headers,
     query: { crtfc_key: dartApiKey, ...query },
   })
   if (res.status === '013') return null
@@ -20,6 +24,7 @@ export async function dartGet<T>(api: string, query: Record<string, string | num
 export async function dartDoc(rceptNo: string, type: string) {
   const { dartApiKey } = useRuntimeConfig()
   const buf = await $fetch('https://opendart.fss.or.kr/api/document.xml', {
+    headers,
     query: { crtfc_key: dartApiKey, rcept_no: rceptNo },
     responseType: 'arrayBuffer',
   })

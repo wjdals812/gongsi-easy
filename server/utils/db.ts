@@ -33,21 +33,14 @@ let ready: Promise<unknown> | undefined
 
 export async function db() {
   const d = useDatabase()
-  ready ??= d.exec(`
-    CREATE TABLE IF NOT EXISTS disclosures (
-      rcept_no TEXT PRIMARY KEY,
-      corp_code TEXT NOT NULL,
-      corp_name TEXT NOT NULL,
-      stock_code TEXT NOT NULL,
-      report_type TEXT NOT NULL,
-      report_nm TEXT NOT NULL,
-      filed_at TEXT NOT NULL,
-      raw_json TEXT,
-      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-    );
-    CREATE INDEX IF NOT EXISTS disclosures_filed_at ON disclosures (filed_at);
-    CREATE INDEX IF NOT EXISTS disclosures_stock_code ON disclosures (stock_code);
-  `)
+  // D1 의 exec 는 한 줄에 한 문장만 받는다 (여러 줄 CREATE TABLE 은 실패)
+  ready ??= d.exec([
+    'CREATE TABLE IF NOT EXISTS disclosures (rcept_no TEXT PRIMARY KEY, corp_code TEXT NOT NULL, corp_name TEXT NOT NULL, stock_code TEXT NOT NULL, report_type TEXT NOT NULL, report_nm TEXT NOT NULL, filed_at TEXT NOT NULL, raw_json TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);',
+    'CREATE INDEX IF NOT EXISTS disclosures_filed_at ON disclosures (filed_at);',
+    'CREATE INDEX IF NOT EXISTS disclosures_stock_code ON disclosures (stock_code);',
+    // 빠짐없이 다 모은 지난 날짜 (collect.ts)
+    'CREATE TABLE IF NOT EXISTS collected_days (filed_at TEXT PRIMARY KEY);',
+  ].join('\n'))
   await ready
   return d
 }

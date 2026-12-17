@@ -7,7 +7,8 @@
     "build": "nuxt build",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "test": "node test/easy.ts"
+    "test": "node test/easy.ts",
+    "deploy": "nuxt build && npx wrangler --cwd .output deploy"
   },
   "dependencies": {
     "nuxt": "^4.0.0",

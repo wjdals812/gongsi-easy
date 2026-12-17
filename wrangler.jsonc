@@ -1,0 +1,14 @@
+// Cloudflare Workers 배포 설정. nuxt build 때 Nitro가 .output/server/wrangler.json 으로 합쳐 만든다
+{
+  "name": "gongsi-easy",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB", // nuxt.config.ts 의 bindingName 과 같아야 함
+      "database_name": "gongsi-easy",
+      "database_id": "ef1457a7-5729-40a3-8268-37797d8b996e"
+    }
+  ],
+  // nuxt.config.ts 의 scheduledTasks 와 같은 식이어야 함 (Nitro가 자동으로 옮겨주지 않음)
+  "triggers": { "crons": ["*/10 * * * *"] }
+}
