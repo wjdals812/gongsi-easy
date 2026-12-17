@@ -1,8 +1,11 @@
 <script setup lang="ts">
 useHead({
   htmlAttrs: { lang: 'ko' },
-  // 검색엔진 사이트 소유 확인 (구글 서치 콘솔)
-  meta: [{ name: 'google-site-verification', content: 'E7_RIFzFKoduJ5tV4KgwFHGuRalOCWNl7UtcizrKDR4' }],
+  // 검색엔진 사이트 소유 확인 (구글 서치 콘솔, 네이버 서치어드바이저). 지우면 확인이 풀린다
+  meta: [
+    { name: 'google-site-verification', content: 'E7_RIFzFKoduJ5tV4KgwFHGuRalOCWNl7UtcizrKDR4' },
+    { name: 'naver-site-verification', content: 'b7e2f6b84099d1f143bacff0ef9de1facf97c276' },
+  ],
   link: [{ rel: 'stylesheet', href: 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css' }],
 })
 // 검색·링크 미리보기 기본값. 화면마다 useSeoMeta로 덮어쓴다
