@@ -102,6 +102,13 @@ assert.equal(cbDoc.summary, cb.summary)
 assert.ok(cbDoc.points.some(p => p.includes('1,547,189주') && p.includes('4.07%')))
 assert.equal(toEasy('자기주식처분', parseCodes('<TE ACODE="SEL_OSTK">13,132</TE><TE ACODE="SEL_OSTK_PRC">34,996,780</TE><TE ACODE="SEL_MTH_ETC">13,132</TE>', DOC_CODES.자기주식처분!)).summary, '회사가 가지고 있던 자기 주식 13,132주를 3,500만원어치 내놓아요.')
 
+// 정정으로 숫자가 전부 지워짐 (프롬바이오 "청회" 오타, 코아스템켐온 해제)
+const gone = '정정하면서 주요 숫자가 모두 지워졌어요. 철회나 취소일 수 있으니 고친 이유를 확인해 보세요.'
+assert.equal(toEasy('유상증자', { nstk_ostk_cnt: '-', ic_mthn: '일반공모증자', fix_reason: '유상증자 결정 청회' }, '[기재정정]주요사항보고서(유상증자결정)').summary, gone)
+assert.equal(toEasy('전환사채', { bd_fta: '-', bdis_mthn: '사모', fix_reason: '합의해제' }, '[기재정정]주요사항보고서(전환사채권발행결정)').summary, gone)
+assert.notEqual(toEasy('전환사채', { bd_fta: '-', cv_prc: '1,939', fix_reason: '단순기재정정' }, '[기재정정]x').summary, gone) // 숫자가 하나라도 있으면 아님
+assert.notEqual(toEasy('전환사채', { bd_fta: '-' }, '[첨부정정]x').summary, gone) // 고친 이유 없으면 아님
+
 // 무상수증은 금액이 "-" (케이옥션 12/2)
 assert.equal(toEasy('자기주식취득', { aqpln_stk_ostk: '50,000', aqpln_prc_ostk: '-', aq_mth: '무상수증' }).summary, '회사가 자기 회사 주식 50,000주를 돈을 내지 않고 넘겨받아요(무상수증).')
 

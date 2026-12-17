@@ -211,6 +211,11 @@ export const toEasy = (type: string, row: DartRow | null, reportNm = ''): Easy =
   const easy = row && build ? build(row) : { summary: TYPE_INFO[type]!.summary, points: [...TYPE_INFO[type]!.points] }
   if (reportNm.includes('정정')) {
     const why = text(row?.fix_reason)
+    // 정정하면서 숫자가 전부 "-"가 된 경우: 철회·취소인데 본문에 그렇게 안 쓴 경우가 있어 "발행해요" 같은 기본 설명은 틀림
+    const noNumbers = row && Object.entries(row).every(([k, v]) => k === 'fix_reason' || num(v) === null)
+    if (why && noNumbers && easy.summary === TYPE_INFO[type]!.summary) {
+      easy.summary = '정정하면서 주요 숫자가 모두 지워졌어요. 철회나 취소일 수 있으니 고친 이유를 확인해 보세요.'
+    }
     easy.points.unshift('이전에 낸 공시 내용을 고친 정정 공시예요.', ...(why ? [`고친 이유: ${cut(why)}`] : []))
   }
   return easy
