@@ -2,14 +2,20 @@
 
 작업을 넘길 때마다 갱신한다. 최신 내용이 위로.
 
+## 배포
+
+- 주소: **https://gongsi-easy.jm-labs.workers.dev** (누구나 접속 가능)
+- 구성: Cloudflare Workers + D1 `gongsi-easy`, 10분마다 수집 크론
+- 배포 방법: `npm run deploy` — **사용자가 요청할 때만** 실행. 배포 후 위 주소에서 바꾼 화면·API를 직접 열어 확인
+- 로컬 dev와 운영이 다른 점은 `AGENTS.md` "배포 환경" 참고
+
 ## 현재 상태
 
 - 마지막 작업자: Claude
-- 마지막 커밋: `1e00ed4` 인수인계 메모에 종목 화면 커밋 해시 기록 (이후 Claude 배포 작업 커밋 예정)
+- 마지막 커밋: `daee76a` 자기주식처분 원문에서 장내 매도 수량 읽기
 - 진행 중 (건드리지 말 것): 없음
 - 구현된 것: 날짜별 공시 피드(`/`), DART 조회 + 7개 유형 원문 파싱, 문장 틀 기반 쉬운말, 10분 캐시, DB 저장, 10분마다 정기 수집, 종목별 화면(`/stock/[code]`), Cloudflare 배포
 - 아직 없는 것: LLM 문장 다듬기
-- 배포: https://gongsi-easy.jm-labs.workers.dev (Cloudflare Workers + D1 `gongsi-easy`, 크론 10분). `npm run deploy`로 배포
 - 화면 구조: `app/app.vue`(공통 스타일 + `<NuxtPage />`), `app/pages/index.vue`(피드), `app/pages/d/[rcept_no].vue`(상세), `app/pages/stock/[code].vue`(종목)
 - 피드 API는 DB만 읽는다. 단 지난 날짜는 다 모을 때까지(`collected_days`) 열 때마다 이어서 수집, 오늘은 0건일 때만
 - 수집은 실행 1번에 DART 호출 45번까지(`CALL_BUDGET`, Cloudflare 무료 50번 제한). 남은 건 다음 실행에서
