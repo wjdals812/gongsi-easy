@@ -6,6 +6,8 @@ useHead({
     { name: 'google-site-verification', content: 'E7_RIFzFKoduJ5tV4KgwFHGuRalOCWNl7UtcizrKDR4' },
     { name: 'naver-site-verification', content: 'b7e2f6b84099d1f143bacff0ef9de1facf97c276' },
   ],
+  // Cloudflare Web Analytics (쿠키 없음). 대시보드 → 웹 분석에서 방문 수 확인
+  script: [{ type: 'module', src: 'https://static.cloudflareinsights.com/beacon.min.js', 'data-cf-beacon': '{"token": "bf0c5eea7f524a339dc8f778f34cd24b"}' }],
   link: [{ rel: 'stylesheet', href: 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css' }],
 })
 // 검색·링크 미리보기 기본값. 화면마다 useSeoMeta로 덮어쓴다
