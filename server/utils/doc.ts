@@ -110,8 +110,9 @@ export const DOC_CODES: Record<string, Record<string, string>> = {
     aq_pp: 'ACQ_PPS',
     aq_mth: 'ACQ_MTH',
   },
-  // ponytail: 장내 매도(dp_m_mkt)는 대응 코드가 불분명해 뺌. 장내 매도 처분 원문을 확인하면 추가
+  // 장내 매도 = "시장을 통한 매도" 칸 SEL_MTH_MRK (2026-01~03 세종텔레콤·시큐브·HS효성첨단소재 원문, 정형 API dp_m_mkt 와 값 일치)
   자기주식처분: {
+    dp_m_mkt: 'SEL_MTH_MRK',
     dppln_stk_ostk: 'SEL_OSTK',
     dppln_prc_ostk: 'SEL_OSTK_PRC',
     dpstk_prc_ostk: 'SEL_OSTK_SPRC',

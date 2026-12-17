@@ -131,6 +131,10 @@ assert.equal(unzipFirst(Buffer.from('<result><status>014</status></result>')), n
 // 정형 데이터 없으면 기본 설명
 assert.equal(toEasy('유상증자', null).summary, '주식을 새로 찍어서 돈을 모아요.')
 
+// 자기주식처분 장내 매도: 세종텔레콤 2026-03-04 원문 코드
+const dpMkt = toEasy('자기주식처분', parseCodes('<TE ACODE="SEL_OSTK">6,693</TE><TE ACODE="SEL_MTH_MRK">6,693</TE><TE ACODE="SEL_MTH_OVT">-</TE><TE ACODE="SEL_MTH_ETC">-</TE>', DOC_CODES.자기주식처분!))
+assert.ok(dpMkt.points.includes('방법: 장내 매도'))
+
 // 모든 유형에 용어 풀이가 있음 (새 유형 추가 시 빠뜨리지 않게)
 for (const t of Object.keys(TYPE_INFO)) assert.ok(TERMS[t]?.length, `용어 풀이 없음: ${t}`)
 
