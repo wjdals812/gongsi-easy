@@ -15,18 +15,5 @@ export default defineCachedEventHandler(async (event) => {
     await collect(date).catch(e => console.error('[disclosures] 수집 실패', e))
     rows = await read()
   }
-  return rows.map((r) => {
-    const raw = r.raw_json ? JSON.parse(r.raw_json) as DartRow : null
-    return {
-      type: r.report_type,
-      rcept_no: r.rcept_no,
-      rcept_dt: r.filed_at,
-      corp_name: r.corp_name,
-      stock_code: r.stock_code,
-      report_nm: r.report_nm,
-      url: `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${r.rcept_no}`,
-      hasData: !!raw,
-      ...toEasy(r.report_type, raw, r.report_nm),
-    }
-  })
+  return rows.map(toItem)
 }, { maxAge: 600, shouldBypassCache: () => import.meta.dev }) // 개발 중엔 코드 수정이 바로 보이게 캐시 우회

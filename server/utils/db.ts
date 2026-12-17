@@ -13,6 +13,22 @@ export interface Saved {
   created_at: string
 }
 
+/** 저장된 행 → 화면용 (쉬운말 포함) */
+export const toItem = (r: Saved) => {
+  const raw = r.raw_json ? JSON.parse(r.raw_json) as DartRow : null
+  return {
+    type: r.report_type,
+    rcept_no: r.rcept_no,
+    rcept_dt: r.filed_at,
+    corp_name: r.corp_name,
+    stock_code: r.stock_code,
+    report_nm: r.report_nm,
+    url: `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${r.rcept_no}`,
+    hasData: !!raw,
+    ...toEasy(r.report_type, raw, r.report_nm),
+  }
+}
+
 let ready: Promise<unknown> | undefined
 
 export async function db() {

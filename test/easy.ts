@@ -1,7 +1,7 @@
 // 실행: npm test  (node 가 타입만 지우고 바로 실행)
 // 샘플 행은 2026-12-15~16 실제 DART 응답에서 필요한 필드만 옮긴 것
 import assert from 'node:assert/strict'
-import { num, toEasy, typeOf, won } from '../server/utils/easy.ts'
+import { num, TERMS, toEasy, TYPE_INFO, typeOf, won } from '../server/utils/easy.ts'
 import { DOC_CODES, DOC_FIELDS, parseCodes, parseDoc, unzipFirst } from '../server/utils/doc.ts'
 
 assert.equal(num('3,000,000,000'), 3e9)
@@ -130,5 +130,8 @@ assert.equal(unzipFirst(Buffer.from('<result><status>014</status></result>')), n
 
 // 정형 데이터 없으면 기본 설명
 assert.equal(toEasy('유상증자', null).summary, '주식을 새로 찍어서 돈을 모아요.')
+
+// 모든 유형에 용어 풀이가 있음 (새 유형 추가 시 빠뜨리지 않게)
+for (const t of Object.keys(TYPE_INFO)) assert.ok(TERMS[t]?.length, `용어 풀이 없음: ${t}`)
 
 console.log('ok')
