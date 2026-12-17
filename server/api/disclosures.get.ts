@@ -36,11 +36,11 @@ export default defineCachedEventHandler(async (event) => {
   for (let i = 0; i < targets.length; i += 5) {
     result.push(...await Promise.all(targets.slice(i, i + 5).map(async (d) => {
       const api = TYPE_INFO[d.type]!.api
-      const row = api
-        ? await dartGet<DartRow>(api, { corp_code: d.corp_code, bgn_de: d.rcept_dt, end_de: d.rcept_dt })
+      const row = await (api
+        ? dartGet<DartRow>(api, { corp_code: d.corp_code, bgn_de: d.rcept_dt, end_de: d.rcept_dt })
             .then(r => r?.list?.find(x => x.rcept_no === d.rcept_no) ?? null)
-            .catch(() => null)
-        : null
+        : d.type === '공급계약' ? dartContract(d.rcept_no) : Promise.resolve(null)
+      ).catch(() => null)
       return {
         type: d.type,
         rcept_no: d.rcept_no,
@@ -55,4 +55,4 @@ export default defineCachedEventHandler(async (event) => {
     })))
   }
   return result
-}, { maxAge: 600 })
+}, { maxAge: 600, shouldBypassCache: () => import.meta.dev }) // 개발 중엔 코드 수정이 바로 보이게 캐시 우회

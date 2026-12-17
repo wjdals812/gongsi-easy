@@ -15,8 +15,9 @@ const trim0 = (s: string) => s.replace(/\.0$/, '')
 
 /** 원 단위 금액 → "1.2조원" / "120억원" / "3,500만원" */
 export const won = (v: number) => {
-  if (v >= 1e12) return `${trim0((v / 1e12).toFixed(1))}조원`
-  if (v >= 1e8) return `${trim0((v / 1e8).toFixed(1))}억원`
+  const f = (x: number) => x.toLocaleString('ko-KR', { maximumFractionDigits: 1 })
+  if (v >= 1e12) return `${f(v / 1e12)}조원`
+  if (v >= 1e8) return `${f(v / 1e8)}억원`
   return `${Math.round(v / 1e4).toLocaleString('ko-KR')}만원`
 }
 const shares = (v: number) => `${v.toLocaleString('ko-KR')}주`
@@ -96,6 +97,23 @@ const BUILDERS: Record<string, (r: DartRow) => Easy> = {
     if (how.length) points.push(`방법: ${how.join(', ')}`)
     return {
       summary: cnt && amt ? `회사가 가지고 있던 자기 주식 ${shares(cnt)}를 ${won(amt)}어치 내놓아요.` : TYPE_INFO.자기주식처분.summary,
+      points,
+    }
+  },
+
+  // 원문 파싱 결과(parseContract) 기준
+  공급계약: (r) => {
+    const amt = num(r.amount)
+    const sales = num(r.sales)
+    const ratio = num(r.ratio)
+    const points: string[] = []
+    if (text(r.fix_reason)) points.push(`고친 이유: ${text(r.fix_reason)}`)
+    if (text(r.contract_nm)) points.push(`계약 내용: ${text(r.contract_nm)}`)
+    if (text(r.party)) points.push(`계약 상대: ${text(r.party)}`)
+    if (text(r.start)) points.push(`계약 기간: ${r.start} ~ ${text(r.end) ?? ''}`)
+    if (sales) points.push(`최근 매출액: ${won(sales)} — 매출 대비 비중이 클수록 실적에 주는 영향이 커요.`)
+    return {
+      summary: amt && ratio !== null ? `${won(amt)} 규모 계약을 맺었어요. 최근 매출액의 ${ratio}%예요.` : TYPE_INFO.공급계약.summary,
       points,
     }
   },

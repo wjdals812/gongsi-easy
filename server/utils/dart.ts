@@ -15,3 +15,15 @@ export async function dartGet<T>(api: string, query: Record<string, string | num
   if (res.status !== '000') throw createError({ statusCode: 502, message: `DART ${res.status}: ${res.message}` })
   return res
 }
+
+/** 공급계약 원문을 받아 필드로. 원문이 없거나 금액을 못 읽으면 null */
+export async function dartContract(rceptNo: string) {
+  const { dartApiKey } = useRuntimeConfig()
+  const buf = await $fetch('https://opendart.fss.or.kr/api/document.xml', {
+    query: { crtfc_key: dartApiKey, rcept_no: rceptNo },
+    responseType: 'arrayBuffer',
+  })
+  const xml = unzipFirst(Buffer.from(buf as ArrayBuffer))
+  const row = xml && parseContract(xml.toString('utf8'))
+  return row?.amount ? row : null
+}
