@@ -7,7 +7,8 @@ export default defineNuxtConfig({
   },
   nitro: {
     // 로컬: Node 내장 node:sqlite → .data/db.sqlite (배포 DB는 HANDOFF 5번에서 결정)
-    experimental: { database: true },
+    experimental: { database: true, tasks: true },
+    scheduledTasks: { '*/10 * * * *': ['collect'] }, // server/tasks/collect.ts
     database: { default: { connector: 'node-sqlite', options: { path: '.data/db.sqlite' } } },
   },
 })

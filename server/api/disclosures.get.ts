@@ -1,5 +1,6 @@
 // 날짜별 공시: DB에서 읽고 쉬운말을 붙여 돌려준다
-// 10분 캐시: 같은 날짜를 여러 번 열어도 DART 호출은 10분에 한 번
+// 수집은 정기 작업(server/tasks/collect.ts)이 한다. 단, 한 건도 없는 날짜(지난 날짜 처음 열람)는 그 자리에서 수집
+// 10분 캐시
 
 const todayKst = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10).replaceAll('-', '')
 
@@ -7,11 +8,13 @@ export default defineCachedEventHandler(async (event) => {
   const date = String(getQuery(event).date ?? todayKst())
   if (!/^\d{8}$/.test(date)) throw createError({ statusCode: 400, message: 'date는 YYYYMMDD' })
 
-  // ponytail: 정기 수집(HANDOFF 2번) 전까지는 요청 때 수집. 정기 수집을 붙이면 이 줄 삭제
-  // DART가 실패해도 이미 저장된 공시는 보여준다
-  await collect(date).catch(e => console.error('[disclosures] 수집 실패', e))
-
-  const rows = await (await db()).prepare('SELECT * FROM disclosures WHERE filed_at = ? ORDER BY rcept_no DESC').all(date) as Saved[]
+  const read = async () => await (await db()).prepare('SELECT * FROM disclosures WHERE filed_at = ? ORDER BY rcept_no DESC').all(date) as Saved[]
+  let rows = await read()
+  if (!rows.length) {
+    // ponytail: 대상 공시가 0건인 날(주말 등)은 열 때마다 DART를 다시 묻는다. 캐시 10분이 막아줌
+    await collect(date).catch(e => console.error('[disclosures] 수집 실패', e))
+    rows = await read()
+  }
   return rows.map((r) => {
     const raw = r.raw_json ? JSON.parse(r.raw_json) as DartRow : null
     return {
