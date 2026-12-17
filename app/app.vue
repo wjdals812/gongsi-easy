@@ -1,6 +1,8 @@
 <script setup lang="ts">
 useHead({
   htmlAttrs: { lang: 'ko' },
+  // 검색엔진 사이트 소유 확인 (구글 서치 콘솔)
+  meta: [{ name: 'google-site-verification', content: 'E7_RIFzFKoduJ5tV4KgwFHGuRalOCWNl7UtcizrKDR4' }],
   link: [{ rel: 'stylesheet', href: 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css' }],
 })
 // 검색·링크 미리보기 기본값. 화면마다 useSeoMeta로 덮어쓴다
