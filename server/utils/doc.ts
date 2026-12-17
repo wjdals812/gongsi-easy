@@ -20,6 +20,12 @@ export function unzipFirst(buf: Buffer, ext = '.xml'): Buffer | null {
   return null
 }
 
+/** zip 대신 온 DART 오류 XML의 status (예: 014 원문 파일 아직 없음). zip이면 null */
+export function dartError(buf: Buffer): string | null {
+  if (buf.length >= 4 && buf.readUInt32LE(0) === 0x04034B50) return null
+  return buf.toString('utf8', 0, 300).match(/<status>(\d+)<\/status>/)?.[1] ?? null
+}
+
 /** 라벨 정규식(공백 제거 후 비교), 또는 [정규식, 같은 라벨 중 몇 번째(0부터)] */
 type Field = RegExp | [RegExp, number]
 

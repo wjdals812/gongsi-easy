@@ -2,7 +2,7 @@
 // 샘플 행은 2026-12-15~16 실제 DART 응답에서 필요한 필드만 옮긴 것
 import assert from 'node:assert/strict'
 import { num, TERMS, toEasy, TYPE_INFO, typeOf, won } from '../server/utils/easy.ts'
-import { DOC_CODES, DOC_FIELDS, parseCodes, parseDoc, unzipFirst } from '../server/utils/doc.ts'
+import { dartError, DOC_CODES, DOC_FIELDS, parseCodes, parseDoc, unzipFirst } from '../server/utils/doc.ts'
 
 assert.equal(num('3,000,000,000'), 3e9)
 assert.equal(num('-'), null)
@@ -127,6 +127,9 @@ assert.equal(wd.points[1], '고친 이유: 제3자배정 대상자의 주금 미
 
 // zip 아닌 응답(DART 오류 XML)은 null
 assert.equal(unzipFirst(Buffer.from('<result><status>014</status></result>')), null)
+// 공시 직후엔 원문이 아직 없어 014가 온다 (2026-12-17 키움증권 등 12건) → 오류로 구분해야 "값 없음"으로 굳지 않음
+assert.equal(dartError(Buffer.from('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><result><status>014</status><message>파일이 존재하지 않습니다.</message></result>')), '014')
+assert.equal(dartError(Buffer.from([0x50, 0x4B, 0x03, 0x04, 0, 0])), null) // zip은 오류 아님
 
 // 정형 데이터 없으면 기본 설명
 assert.equal(toEasy('유상증자', null).summary, '주식을 새로 찍어서 돈을 모아요.')
