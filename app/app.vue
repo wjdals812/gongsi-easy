@@ -3,6 +3,14 @@ useHead({
   htmlAttrs: { lang: 'ko' },
   link: [{ rel: 'stylesheet', href: 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css' }],
 })
+// 검색·링크 미리보기 기본값. 화면마다 useSeoMeta로 덮어쓴다
+useSeoMeta({
+  description: '어려운 기업 공시를 쉬운 말로 풀어 드려요. 유상증자, 자기주식, 전환사채 등 DART 공시를 숫자 그대로 짧게.',
+  ogSiteName: '공시 쉬운말',
+  ogLocale: 'ko_KR',
+  ogType: 'website',
+  twitterCard: 'summary',
+})
 </script>
 
 <template>

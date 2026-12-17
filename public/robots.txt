@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /api/
+
+Sitemap: https://gongsi-easy.jm-labs.workers.dev/sitemap.xml

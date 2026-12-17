@@ -12,7 +12,7 @@ const types = computed(() => ['전체', ...new Set((data.value ?? []).map(d => d
 const list = computed(() => (data.value ?? []).filter(d => type.value === '전체' || d.type === type.value))
 watch(day, () => { type.value = '전체' })
 
-useHead({ title: '공시 쉬운말' })
+useSeoMeta({ title: '공시 쉬운말', ogTitle: '공시 쉬운말' })
 </script>
 
 <template>

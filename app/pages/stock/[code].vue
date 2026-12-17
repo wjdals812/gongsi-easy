@@ -12,7 +12,12 @@ watch(code, () => { type.value = '전체' })
 
 const dateText = (d: string) => d.replace(/(\d{4})(\d{2})(\d{2})/, '$1.$2.$3')
 
-useHead({ title: () => (name.value ? `${name.value} 공시 — 공시 쉬운말` : '공시 쉬운말') })
+const title = computed(() => (name.value ? `${name.value} 공시 — 공시 쉬운말` : '공시 쉬운말'))
+const desc = computed(() => name.value ? `${name.value}(${code.value})의 공시를 쉬운 말로 모았어요. 최근: ${data.value?.[0]?.summary}` : undefined)
+useSeoMeta({
+  title, ogTitle: title, description: desc, ogDescription: desc,
+  robots: () => (error.value || !data.value?.length ? 'noindex' : undefined), // 공시 없는 종목은 빈 페이지
+})
 </script>
 
 <template>

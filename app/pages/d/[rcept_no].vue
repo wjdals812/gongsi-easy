@@ -5,7 +5,13 @@ const { data: d, error } = await useFetch(`/api/disclosures/${route.params.rcept
 // "20261216" → "2026.12.16"
 const dateText = computed(() => d.value?.rcept_dt.replace(/(\d{4})(\d{2})(\d{2})/, '$1.$2.$3'))
 
-useHead({ title: () => (d.value ? `${d.value.corp_name} ${d.value.type} — 공시 쉬운말` : '공시 쉬운말') })
+// 검색 결과·링크 미리보기: "회사명 유형" 제목 + 쉬운말 요약
+const title = computed(() => (d.value ? `${d.value.corp_name} ${d.value.type} — 공시 쉬운말` : '공시 쉬운말'))
+const desc = computed(() => d.value && [d.value.summary, ...d.value.points].join(' '))
+useSeoMeta({
+  title, ogTitle: title, description: desc, ogDescription: desc, ogType: 'article',
+  robots: () => (error.value ? 'noindex' : undefined),
+})
 </script>
 
 <template>

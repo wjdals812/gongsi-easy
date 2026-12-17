@@ -27,7 +27,8 @@ Claude Code와 Cursor AI가 함께 읽는 공통 규칙. 프로젝트 설명은 
 - `server/utils/collect.ts` — DART 수집 → DB 저장
 - `server/tasks/collect.ts` — 10분마다 수집 (크론)
 - `server/api/` — 피드(`disclosures.get.ts`), 상세(`disclosures/[rcept_no]`), 종목(`stock/[code]`)
-- `app/app.vue` — 공통 스타일, `app/pages/` — 피드·상세(`d/`)·종목(`stock/`) 화면
+- `server/routes/sitemap.xml.ts`, `public/robots.txt` — 검색엔진용
+- `app/app.vue` — 공통 스타일(`:root` 디자인 변수)·기본 메타, `app/pages/` — 피드·상세(`d/`)·종목(`stock/`) 화면
 - `test/easy.ts` — 쉬운말·파싱 테스트
 
 ## 배포 환경 (Cloudflare Workers + D1)
