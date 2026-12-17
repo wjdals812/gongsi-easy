@@ -7,16 +7,17 @@
 - 마지막 작업자: Claude
 - 마지막 커밋: `4521bfc` Claude·Cursor 협업용 공통 규칙과 인수인계 메모 추가
 - 진행 중 (건드리지 말 것): 없음
-- 구현된 것: 날짜별 공시 피드(`/`), DART 조회 + 7개 유형 원문 파싱, 문장 틀 기반 쉬운말, 10분 캐시
-- 아직 없는 것: DB 저장, 정기 수집, LLM 문장 다듬기, 상세·종목 화면, 배포
+- 구현된 것: 날짜별 공시 피드(`/`), DART 조회 + 7개 유형 원문 파싱, 문장 틀 기반 쉬운말, 10분 캐시, DB 저장
+- 아직 없는 것: 정기 수집, LLM 문장 다듬기, 상세·종목 화면, 배포
+- 지금은 피드 요청 때 수집(`collect`)도 같이 한다. 2번 끝나면 `disclosures.get.ts`의 `collect` 줄 삭제
 
 ## 다음 할 일
 
 README의 흐름(정기 수집 → DB 저장 → 화면은 DB 읽기만)과 지금 코드(요청마다 DART 직접 조회) 사이의 빈칸 순서. 위에서부터.
 
-1. [ ] **DB 저장** — 담당: Claude
-   - `disclosures` 테이블 (README의 DB 스키마). 로컬은 SQLite, 배포 DB는 5번에서 결정
-   - `disclosures.get.ts`의 조회·파싱 로직을 수집 함수로 분리하고, API는 DB 읽기만
+1. [x] **DB 저장** — Claude 완료
+   - `server/utils/db.ts`(테이블), `server/utils/collect.ts`(수집·저장), API는 DB에서 읽음
+   - 3·4번 화면은 `db()`로 `disclosures`를 읽고, 쉬운말은 `toEasy(report_type, JSON.parse(raw_json), report_nm)`
 2. [ ] **정기 수집** — 담당: Claude
    - Nitro scheduled task로 10분마다 신규 공시만 수집 (`rcept_no` 이미 있으면 건너뜀)
 3. [ ] **공시 상세 화면 `/d/[rcept_no]`** — 담당: Cursor (1번 끝난 뒤)
@@ -34,5 +35,6 @@ README의 흐름(정기 수집 → DB 저장 → 화면은 DB 읽기만)과 지�
 ## 기록
 
 ### 2026-12-17 · Claude
+- 1번 DB 저장 완료. 실제 DART로 확인: 12/16 공시 47건 저장, 다시 불러오면 DB에서 같은 47건
 - 다음 할 일 정리 (DB → 정기 수집 → 화면 → 배포)
 - 협업용 `AGENTS.md`, `CLAUDE.md`, `HANDOFF.md` 추가

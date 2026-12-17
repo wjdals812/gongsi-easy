@@ -60,8 +60,12 @@ DART 공시를 누구나 이해할 수 있는 쉬운 말로 풀어주는 서비�
 ```
 disclosures
   rcept_no (PK) · corp_code · corp_name · stock_code
-  report_type · filed_at · raw_json · easy_text · created_at
+  report_type · report_nm · filed_at · raw_json · created_at
 ```
+
+- `raw_json`: 정형 API·원문에서 읽은 값 (null = 못 읽음). 쉬운말은 저장하지 않고 읽을 때 `toEasy`로 만든다 → 문장 틀을 고치면 지난 공시에도 반영
+- DART 조회가 실패한 공시는 저장하지 않고 다음 수집 때 다시 시도
+- 로컬 DB: `.data/db.sqlite` (Node 내장 `node:sqlite`, Nitro `useDatabase`)
 
 ## 나중에
 
