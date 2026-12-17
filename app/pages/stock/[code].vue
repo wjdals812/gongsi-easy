@@ -69,10 +69,12 @@ useSeoMeta({
       이 종목의 공시가 아직 없어요.
     </p>
 
-    <article
-      v-for="d in list"
-      :key="d.rcept_no"
-    >
+    <!-- v-else: 다른 종목으로 옮겨 불러오는 동안 이전 종목 목록이 남아 보이지 않게 -->
+    <template v-else>
+      <article
+        v-for="d in list"
+        :key="d.rcept_no"
+      >
       <div class="head">
         <span class="badge">{{ d.type }}</span>
         <strong>{{ d.corp_name }}</strong>
@@ -97,6 +99,7 @@ useSeoMeta({
         target="_blank"
         rel="noopener"
       >{{ d.report_nm }} 원문 보기 →</a>
-    </article>
+      </article>
+    </template>
   </main>
 </template>

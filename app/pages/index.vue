@@ -63,10 +63,12 @@ useSeoMeta({ title: '공시 쉬운말', ogTitle: '공시 쉬운말' })
       이 날짜에는 해당 공시가 없어요.
     </p>
 
-    <article
-      v-for="d in list"
-      :key="d.rcept_no"
-    >
+    <!-- v-else: 날짜를 바꿔 불러오는 동안 이전 날짜 목록이 남아 보이지 않게 -->
+    <template v-else>
+      <article
+        v-for="d in list"
+        :key="d.rcept_no"
+      >
       <div class="head">
         <span class="badge">{{ d.type }}</span>
         <strong><NuxtLink :to="`/stock/${d.stock_code}`">{{ d.corp_name }}</NuxtLink></strong>
@@ -90,6 +92,7 @@ useSeoMeta({ title: '공시 쉬운말', ogTitle: '공시 쉬운말' })
         target="_blank"
         rel="noopener"
       >{{ d.report_nm }} 원문 보기 →</a>
-    </article>
+      </article>
+    </template>
   </main>
 </template>
