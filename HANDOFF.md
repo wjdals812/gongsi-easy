@@ -5,7 +5,7 @@
 ## 현재 상태
 
 - 마지막 작업자: Cursor
-- 마지막 커밋: 종목별 화면 (해시 커밋 직후 갱신)
+- 마지막 커밋: `2b73468` 종목별 공시 화면을 DB에 모인 공시만으로 추가
 - 진행 중 (건드리지 말 것): 없음. 워킹트리에 종목 화면과 무관한 수정이 있음 (`nuxt.config.ts`, `server/utils/collect.ts`, `server/utils/dart.ts`, `server/api/disclosures.get.ts`, `server/tasks/collect.ts`, `wrangler.jsonc`) — Cursor가 건드리지 않음
 - 구현된 것: 날짜별 공시 피드(`/`), DART 조회 + 7개 유형 원문 파싱, 문장 틀 기반 쉬운말, 10분 캐시, DB 저장, 10분마다 정기 수집, 종목별 화면(`/stock/[code]`)
 - 아직 없는 것: LLM 문장 다듬기, 배포
