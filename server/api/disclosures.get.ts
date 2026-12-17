@@ -36,11 +36,12 @@ export default defineCachedEventHandler(async (event) => {
   for (let i = 0; i < targets.length; i += 5) {
     result.push(...await Promise.all(targets.slice(i, i + 5).map(async (d) => {
       const { api, doc } = TYPE_INFO[d.type]!
+      // 정형 API 먼저, 없으면(정정 공시 등) 원문
       const row = await (api
         ? dartGet<DartRow>(api, { corp_code: d.corp_code, bgn_de: d.rcept_dt, end_de: d.rcept_dt })
             .then(r => r?.list?.find(x => x.rcept_no === d.rcept_no) ?? null)
-        : doc ? dartDoc(d.rcept_no, d.type) : Promise.resolve(null)
-      ).catch(() => null)
+        : Promise.resolve(null)
+      ).then(r => r ?? (doc ? dartDoc(d.rcept_no, d.type) : null)).catch(() => null)
       return {
         type: d.type,
         rcept_no: d.rcept_no,

@@ -1,4 +1,4 @@
-// 공시 원문(document.xml) → 필드. DART가 정형 API를 주지 않는 유형(공급계약·최대주주 관련)은 원문 표를 읽는다
+// 공시 원문(document.xml) → 필드. DART가 정형 API를 주지 않는 유형(공급계약·최대주주 관련)·정정 공시는 원문을 읽는다
 import { inflateRawSync } from 'node:zlib'
 
 /** zip 안에서 확장자가 맞는 첫 파일을 꺼낸다. zip이 아니면 null (DART 오류 응답은 XML로 옴) */
@@ -72,6 +72,38 @@ export const DOC_FIELDS: Record<string, Record<string, Field>> = {
     reason: /^-해소사유$/,
     released: /^-해소된담보제공주식수\(주\)$/,
   },
+}
+
+/**
+ * 주요사항보고서 원문(DART XML)은 값 칸마다 ACODE/AUNIT 코드가 붙어 있어 라벨 대신 코드로 읽는다.
+ * 키는 정형 API 필드명에 맞춰 두어 같은 문장 틀을 쓴다. 정형 API가 비는 정정 공시용
+ */
+export const DOC_CODES: Record<string, Record<string, string>> = {
+  유상증자: {
+    nstk_ostk_cnt: 'CST_CNT',
+    nstk_estk_cnt: 'PST_CNT',
+    bfic_tisstk_ostk: 'BFR_CST_CNT',
+    fdpp_fclt: 'FND_USE1',
+    fdpp_bsninh: 'FND_USE_SQ',
+    fdpp_op: 'FND_USE2',
+    fdpp_dtrp: 'FND_USE_RD',
+    fdpp_ocsa: 'ANC_ACQ_AMT',
+    fdpp_etc: 'FND_USE3',
+    ic_mthn: 'CI_MTH',
+  },
+}
+
+const plain = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
+
+/** 코드별 첫 값 + 정정 표 첫 줄의 정정사유(fix_reason) */
+export function parseCodes(xml: string, codes: Record<string, string>): Record<string, string> {
+  const vals: Record<string, string> = {}
+  for (const m of xml.matchAll(/<(TE|TU)\b[^>]*?A(?:CODE|UNIT)="([^"]+)"[^>]*>([\s\S]*?)<\/\1>/g)) vals[m[2]!] ??= plain(m[3]!)
+  // 정정 표: TH 항목|정정사유|정정전|정정후 다음 TD 항목, TD 사유 … (가로로 합친 안내문 줄은 건너뜀)
+  const corr = [...(xml.match(/<CORRECTION>[\s\S]*?<\/CORRECTION>/)?.[0] ?? '').matchAll(/<(TD|TH)\b([^>]*)>([\s\S]*?)<\/\1>/g)]
+  const h = corr.findIndex(m => m[1] === 'TH' && plain(m[3]!).replace(/\s/g, '') === '정정사유')
+  const fix = h < 0 ? '' : plain(corr.slice(h).filter(m => m[1] === 'TD' && !/COLSPAN/.test(m[2]!))[1]?.[3] ?? '')
+  return { ...Object.fromEntries(Object.entries(codes).map(([k, c]) => [k, vals[c] ?? ''])), fix_reason: fix }
 }
 
 /**

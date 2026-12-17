@@ -2,7 +2,7 @@
 // 샘플 행은 2026-12-15~16 실제 DART 응답에서 필요한 필드만 옮긴 것
 import assert from 'node:assert/strict'
 import { num, toEasy, typeOf, won } from '../server/utils/easy.ts'
-import { DOC_FIELDS, parseDoc, unzipFirst } from '../server/utils/doc.ts'
+import { DOC_CODES, DOC_FIELDS, parseCodes, parseDoc, unzipFirst } from '../server/utils/doc.ts'
 
 assert.equal(num('3,000,000,000'), 3e9)
 assert.equal(num('-'), null)
@@ -80,6 +80,34 @@ assert.ok(pledge.points[1]!.includes('19.15% → 0%'))
 // 지분 매각 계약 (아이비젼웍스)
 const sale = toEasy('지분매각계약', { seller: '길기재', buyer: '주식회사 티엘홀딩스', shares: '1,500,000', price: '10,000', amount: '15,000,000,000', ratio: '21.77' })
 assert.equal(sale.summary, '최대주주(길기재)가 지분을 주식회사 티엘홀딩스에게 150억원에 넘기기로 계약했어요.')
+
+// 유상증자 정정 공시 원문(DART XML): 코드로 읽고, 정정 표 첫 줄의 사유를 가져옴 (이원컴포텍 12/16 구조)
+const corrXml = (reason: string) => `<CORRECTION><TABLE><TR><TD>3. 정정사항</TD></TR></TABLE><TABLE><THEAD><TR>
+<TH>항  목</TH><TH>정정사유</TH><TH>정 정 전</TH><TH>정 정 후</TH></TR></THEAD>
+<TBODY><TR><TD>1. 신주의 종류와 수</TD><TD ROWSPAN="3">${reason}</TD><TD>보통주식 754,301주</TD><TD>보통주식 964,000주</TD></TR></TBODY></TABLE></CORRECTION>`
+const pc = parseCodes(`${corrXml('제3자배정 대상자및 발행조건 변경')}
+<TD>보통주식 (주)</TD><TE ACODE="CST_CNT">964,000</TE><TE ACODE="BFR_CST_CNT">7,976,072</TE>
+<TE ACODE="FND_USE2">-</TE><TE ACODE="FND_USE_RD">2,410,000,000</TE><TU AUNIT="CI_MTH">제3자배정증자</TU>
+<TE ACODE="CST_CNT">999</TE>`, DOC_CODES.유상증자!)
+assert.equal(pc.nstk_ostk_cnt, '964,000') // 같은 코드면 첫 값
+assert.equal(pc.fix_reason, '제3자배정 대상자및 발행조건 변경')
+const pce = toEasy('유상증자', pc, '[기재정정]주요사항보고서(유상증자결정)')
+assert.equal(pce.summary, '새 주식 964,000주를 찍어 24.1억원을 모아요.')
+assert.ok(pce.points.includes('돈 쓰는 곳: 빚 갚는 데(채무상환) 24.1억원'))
+assert.equal(parseCodes('<TE ACODE="CST_CNT">1</TE>', DOC_CODES.유상증자!).fix_reason, '') // 정정 표 없음
+
+// 정정 표 첫 줄이 가로로 합친 안내문이면 건너뜀 (아이에이 12/8)
+assert.equal(parseCodes(corrXml('일정 변경').replace('<TBODY>', '<TBODY><TR><TD COLSPAN="4">※ 정정 사항은 굵은 글씨</TD></TR>'), DOC_CODES.유상증자!).fix_reason, '일정 변경')
+
+// 보통주 없이 기타주식만 발행 (올릭스 12/15)
+const pref = toEasy('유상증자', { nstk_ostk_cnt: '-', nstk_estk_cnt: '370,000', bfic_tisstk_ostk: '22,877,508', fdpp_op: '40,520,920,000' })
+assert.equal(pref.summary, '새 주식 370,000주(우선주 등 기타주식)를 찍어 405.2억원을 모아요.')
+assert.ok(!pref.points.some(p => p.includes('늘어나요'))) // 보통주 대비 희석률은 계산하지 않음
+
+// 정정 공시로 낸 유상증자 철회 (드림인사이트): 값이 전부 "-"
+const wd = toEasy('유상증자', parseCodes(`${corrXml('제3자배정 대상자의 주금 미납에따른 유상증자 철회')}<TE ACODE="CST_CNT">-</TE>`, DOC_CODES.유상증자!), '[기재정정]주요사항보고서(유상증자결정)')
+assert.equal(wd.summary, '유상증자를 철회했어요. 새 주식을 찍지 않아요.')
+assert.equal(wd.points[1], '고친 이유: 제3자배정 대상자의 주금 미납에따른 유상증자 철회')
 
 // zip 아닌 응답(DART 오류 XML)은 null
 assert.equal(unzipFirst(Buffer.from('<result><status>014</status></result>')), null)

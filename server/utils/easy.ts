@@ -42,17 +42,22 @@ const ISSUE_METHOD: Record<string, string> = {
 
 const BUILDERS: Record<string, (r: DartRow) => Easy> = {
   유상증자: (r) => {
-    const add = num(r.nstk_ostk_cnt)
+    const common = num(r.nstk_ostk_cnt)
+    const other = num(r.nstk_estk_cnt) // 우선주 등 기타주식
+    const add = common ?? other
     const before = num(r.bfic_tisstk_ostk)
     const funds = FUND_PURPOSE.map(([k, label]) => [label, num(r[k])] as const).filter(([, v]) => v)
     const total = funds.reduce((s, [, v]) => s + v!, 0)
     const points: string[] = []
-    if (add && before) points.push(`지금 주식 수(${shares(before)}) 대비 ${trim0(((add / before) * 100).toFixed(1))}% 늘어나요. 기존 주주 몫이 그만큼 묽어질 수 있어요.`)
+    if (common && other) points.push(`기타주식(우선주 등) ${shares(other)}도 함께 찍어요.`)
+    if (common && before) points.push(`지금 주식 수(${shares(before)}) 대비 ${trim0(((common / before) * 100).toFixed(1))}% 늘어나요. 기존 주주 몫이 그만큼 묽어질 수 있어요.`)
     if (funds.length) points.push(`돈 쓰는 곳: ${funds.map(([l, v]) => `${l} ${won(v!)}`).join(', ')}`)
+    // 정정 공시로 철회를 알리는 경우(값이 전부 "-")
+    if (!add && /철회/.test(r.fix_reason ?? '')) return { summary: '유상증자를 철회했어요. 새 주식을 찍지 않아요.', points }
     const m = text(r.ic_mthn)
     if (m) points.push(`방식: ${m}${ISSUE_METHOD[m.replace(/\s/g, '')] ? ` — ${ISSUE_METHOD[m.replace(/\s/g, '')]}` : ''}`)
     const summary = add
-      ? `새 주식 ${shares(add)}를 찍어${total ? ` ${won(total)}을` : ''} 모아요.`
+      ? `새 주식 ${shares(add)}${common ? '' : '(우선주 등 기타주식)'}를 찍어${total ? ` ${won(total)}을` : ''} 모아요.`
       : TYPE_INFO.유상증자.summary
     return { summary, points }
   },
@@ -177,7 +182,7 @@ const BUILDERS: Record<string, (r: DartRow) => Easy> = {
 
 /** 유형별 데이터 출처(api: 정형 API, doc: 원문 파싱)와, 데이터가 없을 때의 기본 설명 */
 export const TYPE_INFO: Record<string, { re: RegExp, api?: string, doc?: boolean, summary: string, points: string[] }> = {
-  유상증자: { re: /유상증자결정/, api: 'piicDecsn', summary: '주식을 새로 찍어서 돈을 모아요.', points: ['기존 주주 몫이 묽어질 수 있어요. 원문에서 새 주식 수와 모으는 금액을 확인해 보세요.'] },
+  유상증자: { re: /유상증자결정/, api: 'piicDecsn', doc: true, summary: '주식을 새로 찍어서 돈을 모아요.', points: ['기존 주주 몫이 묽어질 수 있어요. 원문에서 새 주식 수와 모으는 금액을 확인해 보세요.'] },
   전환사채: { re: /전환사채권발행결정/, api: 'cvbdIsDecsn', summary: '지금은 빚이지만 나중에 주식으로 바뀔 수 있는 채권(전환사채)을 발행해요.', points: ['주식으로 바뀌면 기존 주주 몫이 묽어질 수 있어요.'] },
   자기주식취득: { re: /자기주식취득결정/, api: 'tsstkAqDecsn', summary: '회사가 자기 회사 주식을 사들여요.', points: ['회사가 사들인 주식은 시장에 도는 물량에서 빠져요.'] },
   자기주식처분: { re: /자기주식처분결정/, api: 'tsstkDpDecsn', summary: '회사가 가지고 있던 자기 주식을 내놓아요.', points: [] },
