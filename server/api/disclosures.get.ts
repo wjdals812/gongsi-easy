@@ -35,11 +35,11 @@ export default defineCachedEventHandler(async (event) => {
   const result = []
   for (let i = 0; i < targets.length; i += 5) {
     result.push(...await Promise.all(targets.slice(i, i + 5).map(async (d) => {
-      const api = TYPE_INFO[d.type]!.api
+      const { api, doc } = TYPE_INFO[d.type]!
       const row = await (api
         ? dartGet<DartRow>(api, { corp_code: d.corp_code, bgn_de: d.rcept_dt, end_de: d.rcept_dt })
             .then(r => r?.list?.find(x => x.rcept_no === d.rcept_no) ?? null)
-        : d.type === '공급계약' ? dartContract(d.rcept_no) : Promise.resolve(null)
+        : doc ? dartDoc(d.rcept_no, d.type) : Promise.resolve(null)
       ).catch(() => null)
       return {
         type: d.type,

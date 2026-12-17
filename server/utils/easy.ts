@@ -12,6 +12,8 @@ export const num = (s?: string) => {
 }
 const text = (s?: string) => (s && s.trim() !== '-' ? s.replace(/\s+/g, ' ').trim() : null)
 const trim0 = (s: string) => s.replace(/\.0$/, '')
+/** 원문 서술(사유 등)이 길면 자른다 */
+const cut = (s: string, n = 120) => (s.length > n ? `${s.slice(0, n)}…` : s)
 
 /** 원 단위 금액 → "1.2조원" / "120억원" / "3,500만원" */
 export const won = (v: number) => {
@@ -107,7 +109,6 @@ const BUILDERS: Record<string, (r: DartRow) => Easy> = {
     const sales = num(r.sales)
     const ratio = num(r.ratio)
     const points: string[] = []
-    if (text(r.fix_reason)) points.push(`고친 이유: ${text(r.fix_reason)}`)
     if (text(r.contract_nm)) points.push(`계약 내용: ${text(r.contract_nm)}`)
     if (text(r.party)) points.push(`계약 상대: ${text(r.party)}`)
     if (text(r.start)) points.push(`계약 기간: ${r.start} ~ ${text(r.end) ?? ''}`)
@@ -117,16 +118,76 @@ const BUILDERS: Record<string, (r: DartRow) => Easy> = {
       points,
     }
   },
+
+  // 이하 원문 파싱 결과(DOC_FIELDS) 기준. 지분율 0도 유효값이라 null 비교
+  최대주주변경: (r) => {
+    const before = text(r.before_nm)
+    const after = text(r.after_nm)
+    const [b, a] = [num(r.before_rt), num(r.after_rt)]
+    const points: string[] = []
+    if (b !== null && a !== null) points.push(`지분율: ${b}% → ${a}%`)
+    if (text(r.reason)) points.push(`바뀐 이유: ${cut(text(r.reason)!)}`)
+    if (text(r.date)) points.push(`바뀐 날: ${r.date}`)
+    return { summary: before && after ? `최대주주가 바뀌었어요: ${before} → ${after}` : TYPE_INFO.최대주주변경.summary, points }
+  },
+
+  지분매각계약: (r) => {
+    const [seller, buyer] = [text(r.seller), text(r.buyer)]
+    const amt = num(r.amount)
+    const points: string[] = []
+    if (buyer) points.push(`계약대로 되면 새 최대주주: ${buyer}${text(r.ratio) ? ` (지분 ${num(r.ratio)}%)` : ''}`)
+    if (num(r.shares)) points.push(`넘기는 주식: ${shares(num(r.shares)!)}${text(r.price) ? `, 1주당 ${r.price}원` : ''}`)
+    if (text(r.date)) points.push(`최대주주가 바뀌는 날(예정): ${r.date}`)
+    points.push(...TYPE_INFO.지분매각계약.points)
+    return {
+      summary: seller && buyer && amt ? `최대주주(${seller})가 지분을 ${buyer}에게 ${won(amt)}에 넘기기로 계약했어요.` : TYPE_INFO.지분매각계약.summary,
+      points,
+    }
+  },
+
+  지분매각취소: (r) => {
+    const amt = num(r.amount)
+    const points: string[] = []
+    if (text(r.reason)) points.push(`이유: ${cut(text(r.reason)!)}`)
+    if (text(r.seller) && text(r.buyer)) points.push(`원래 계약: ${text(r.seller)} → ${text(r.buyer)}${amt ? `, ${won(amt)}` : ''}`)
+    return { summary: TYPE_INFO.지분매각취소.summary, points }
+  },
+
+  주식담보계약: (r) => {
+    const holder = text(r.holder)
+    const debt = num(r.debt)
+    const [now, after] = [num(r.now_rt), num(r.after_rt)]
+    const points = now !== null && after !== null
+      ? ['지금 당장 최대주주가 바뀌는 건 아니에요.', `돈을 못 갚아 담보가 모두 처분되면 지분율이 ${now}% → ${after}%로 줄어 최대주주가 바뀔 수 있어요.`]
+      : [...TYPE_INFO.주식담보계약.points]
+    return {
+      summary: holder && debt ? `최대주주(${holder})가 주식을 담보로 맡기고 ${won(debt)}을 빌렸어요.` : TYPE_INFO.주식담보계약.summary,
+      points,
+    }
+  },
+
+  주식담보해제: (r) => {
+    const points: string[] = []
+    if (text(r.reason)) points.push(`이유: ${cut(text(r.reason)!)}`)
+    if (num(r.released)) points.push(`해당 주식: ${shares(num(r.released)!)}`)
+    const holder = text(r.holder)
+    return { summary: holder ? `최대주주(${holder}) 주식 담보 때문에 최대주주가 바뀔 수 있던 상황이 해소됐어요.` : TYPE_INFO.주식담보해제.summary, points }
+  },
 }
 
-/** 유형별 정형 API 이름과, 정형 데이터가 없을 때의 기본 설명 */
-export const TYPE_INFO: Record<string, { re: RegExp, api?: string, summary: string, points: string[] }> = {
+/** 유형별 데이터 출처(api: 정형 API, doc: 원문 파싱)와, 데이터가 없을 때의 기본 설명 */
+export const TYPE_INFO: Record<string, { re: RegExp, api?: string, doc?: boolean, summary: string, points: string[] }> = {
   유상증자: { re: /유상증자결정/, api: 'piicDecsn', summary: '주식을 새로 찍어서 돈을 모아요.', points: ['기존 주주 몫이 묽어질 수 있어요. 원문에서 새 주식 수와 모으는 금액을 확인해 보세요.'] },
   전환사채: { re: /전환사채권발행결정/, api: 'cvbdIsDecsn', summary: '지금은 빚이지만 나중에 주식으로 바뀔 수 있는 채권(전환사채)을 발행해요.', points: ['주식으로 바뀌면 기존 주주 몫이 묽어질 수 있어요.'] },
   자기주식취득: { re: /자기주식취득결정/, api: 'tsstkAqDecsn', summary: '회사가 자기 회사 주식을 사들여요.', points: ['회사가 사들인 주식은 시장에 도는 물량에서 빠져요.'] },
   자기주식처분: { re: /자기주식처분결정/, api: 'tsstkDpDecsn', summary: '회사가 가지고 있던 자기 주식을 내놓아요.', points: [] },
-  공급계약: { re: /공급계약체결/, summary: '큰 판매·공급 계약을 맺었어요.', points: ['계약 금액이 최근 매출의 몇 %인지가 핵심이에요. 원문의 "매출액 대비" 항목을 확인해 보세요.'] },
-  최대주주변경: { re: /최대주주변경/, summary: '회사의 최대주주(가장 많은 주식을 가진 주주)가 바뀌어요.', points: ['누가 새 최대주주가 되는지 원문에서 확인해 보세요.'] },
+  공급계약: { re: /공급계약체결/, doc: true, summary: '큰 판매·공급 계약을 맺었어요.', points: ['계약 금액이 최근 매출의 몇 %인지가 핵심이에요. 원문의 "매출액 대비" 항목을 확인해 보세요.'] },
+  // 최대주주 관련: 보고서명이 서로 겹치므로 구체적인 것부터 검사 (객체 키 순서 = 검사 순서)
+  지분매각취소: { re: /최대주주변경을수반하는주식양수도계약해제/, doc: true, summary: '최대주주를 바꾸려던 주식 매매 계약이 없던 일이 됐어요.', points: [] },
+  지분매각계약: { re: /최대주주변경을수반하는주식양수도계약체결/, doc: true, summary: '최대주주가 지분을 넘기기로 계약했어요. 계약대로 되면 최대주주가 바뀌어요.', points: ['최대주주 지분을 넘길 때는 경영권도 함께 넘어가는 경우가 많아요.'] },
+  주식담보해제: { re: /최대주주변경을수반하는주식담보제공계약해제/, doc: true, summary: '최대주주 주식 담보 때문에 최대주주가 바뀔 수 있던 상황이 해소됐어요.', points: [] },
+  주식담보계약: { re: /최대주주변경을수반하는주식담보제공계약체결/, doc: true, summary: '최대주주가 주식을 담보로 맡기고 돈을 빌렸어요.', points: ['지금 당장 최대주주가 바뀌는 건 아니에요. 돈을 못 갚아 담보가 처분되면 바뀔 수 있어요.'] },
+  최대주주변경: { re: /(^|\])최대주주변경$/, doc: true, summary: '회사의 최대주주(가장 많은 주식을 가진 주주)가 바뀌었어요.', points: [] },
 }
 
 /** 보고서명 → 유형 (없으면 null). 철회·자회사 공시는 설명이 달라 제외 */
@@ -136,10 +197,13 @@ export const typeOf = (reportNm: string) => {
   return Object.keys(TYPE_INFO).find(t => TYPE_INFO[t]!.re.test(name)) ?? null
 }
 
-/** 정형 데이터가 있으면 숫자 넣은 문장, 없으면 유형 기본 설명. 정정 공시면 안내를 맨 앞에 */
+/** 정형 데이터가 있으면 숫자 넣은 문장, 없으면 유형 기본 설명. 정정 공시면 안내(와 고친 이유)를 맨 앞에 */
 export const toEasy = (type: string, row: DartRow | null, reportNm = ''): Easy => {
   const build = BUILDERS[type]
   const easy = row && build ? build(row) : { summary: TYPE_INFO[type]!.summary, points: [...TYPE_INFO[type]!.points] }
-  if (reportNm.includes('정정')) easy.points.unshift('이전에 낸 공시 내용을 고친 정정 공시예요.')
+  if (reportNm.includes('정정')) {
+    const why = text(row?.fix_reason)
+    easy.points.unshift('이전에 낸 공시 내용을 고친 정정 공시예요.', ...(why ? [`고친 이유: ${cut(why)}`] : []))
+  }
   return easy
 }

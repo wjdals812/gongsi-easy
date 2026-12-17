@@ -16,14 +16,14 @@ export async function dartGet<T>(api: string, query: Record<string, string | num
   return res
 }
 
-/** 공급계약 원문을 받아 필드로. 원문이 없거나 금액을 못 읽으면 null */
-export async function dartContract(rceptNo: string) {
+/** 공시 원문을 받아 유형별 필드로(DOC_FIELDS). 원문이 없거나 아무 값도 못 읽으면 null */
+export async function dartDoc(rceptNo: string, type: string) {
   const { dartApiKey } = useRuntimeConfig()
   const buf = await $fetch('https://opendart.fss.or.kr/api/document.xml', {
     query: { crtfc_key: dartApiKey, rcept_no: rceptNo },
     responseType: 'arrayBuffer',
   })
   const xml = unzipFirst(Buffer.from(buf as ArrayBuffer))
-  const row = xml && parseContract(xml.toString('utf8'))
-  return row?.amount ? row : null
+  const row = xml && parseDoc(xml.toString('utf8'), DOC_FIELDS[type]!)
+  return row && Object.values(row).some(v => v && v !== '-') ? row : null
 }

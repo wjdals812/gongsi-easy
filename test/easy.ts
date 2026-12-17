@@ -2,7 +2,7 @@
 // 샘플 행은 2026-12-15~16 실제 DART 응답에서 필요한 필드만 옮긴 것
 import assert from 'node:assert/strict'
 import { num, toEasy, typeOf, won } from '../server/utils/easy.ts'
-import { parseContract, unzipFirst } from '../server/utils/contract.ts'
+import { DOC_FIELDS, parseDoc, unzipFirst } from '../server/utils/doc.ts'
 
 assert.equal(num('3,000,000,000'), 3e9)
 assert.equal(num('-'), null)
@@ -43,13 +43,43 @@ const html = `
 <tr><td><span>최근매출액(원)</span></td><td><span class="xforms_input">3,694,588,767,068</span></td></tr>
 <tr><td><span>매출액대비(%)</span></td><td><span class="xforms_input">5.37</span></td></tr>
 <tr><td><span>3. 계약상대</span></td><td><span class="xforms_input">아시아 소재 제약사</span></td></tr>`
-const c = parseContract(html)
+const c = parseDoc(html, DOC_FIELDS.공급계약!)
 assert.equal(c.amount, '198,570,648,140')
 assert.equal(c.fix_reason, '고객사의 요청에 따른 계약금액 변경')
-const ce = toEasy('공급계약', c)
+const ce = toEasy('공급계약', c, '[기재정정]단일판매ㆍ공급계약체결')
 assert.equal(ce.summary, '1,985.7억원 규모 계약을 맺었어요. 최근 매출액의 5.37%예요.')
+assert.equal(ce.points[1], '고친 이유: 고객사의 요청에 따른 계약금액 변경')
 assert.ok(ce.points.includes('계약 상대: 아시아 소재 제약사'))
 assert.equal(toEasy('공급계약', { amount: '100,000,000,000', ratio: '250.80' }).summary, '1,000억원 규모 계약을 맺었어요. 최근 매출액의 250.8%예요.')
+
+// 최대주주 관련 보고서명 분류: 이름이 겹치므로 구체적인 유형이 먼저 잡혀야 함
+assert.equal(typeOf('[기재정정]최대주주변경'), '최대주주변경')
+assert.equal(typeOf('최대주주변경을수반하는주식담보제공계약체결'), '주식담보계약')
+assert.equal(typeOf('최대주주변경을수반하는주식담보제공계약해제ㆍ취소등'), '주식담보해제')
+assert.equal(typeOf('최대주주변경을수반하는주식양수도계약체결'), '지분매각계약')
+assert.equal(typeOf('최대주주변경을수반하는주식양수도계약해제ㆍ취소등'), '지분매각취소')
+assert.equal(typeOf('최대주주등소유주식변동신고서(최대주주변경시)'), null)
+assert.equal(typeOf('최대주주인명목회사·조합등의최대주주변경'), null)
+
+// 최대주주변경 원문: "최대주주등"·"소유비율" 라벨이 변경전/후로 두 번씩 나옴 (써니전자 12/16 구조)
+const mx = parseDoc(`
+<td><span>변경전</span></td><td><span>최대주주등</span></td><td><span class="xforms_input">위드윈투자조합91호</span></td>
+<td><span>소유비율(%)</span></td><td><span class="xforms_input">9.6</span></td>
+<td><span>변경후</span></td><td><span>최대주주등</span></td><td><span class="xforms_input">에스엔디코 1호조합</span></td>
+<td><span>소유비율(%)</span></td><td><span class="xforms_input">19.15</span></td>
+<td><span>2. 변경사유</span></td><td><span class="xforms_input">유상증자(제3자배정) 납입에 따른 최대주주 변경</span></td>`, DOC_FIELDS.최대주주변경!)
+const mxe = toEasy('최대주주변경', mx)
+assert.equal(mxe.summary, '최대주주가 바뀌었어요: 위드윈투자조합91호 → 에스엔디코 1호조합')
+assert.equal(mxe.points[0], '지분율: 9.6% → 19.15%')
+
+// 주식담보: 담보 처분 후 지분율 0 도 표시해야 함 (MSDI)
+const pledge = toEasy('주식담보계약', { holder: '에스엔디코1호조합', now_rt: '19.15', after_rt: '0', debt: '9,000,000,000' })
+assert.equal(pledge.summary, '최대주주(에스엔디코1호조합)가 주식을 담보로 맡기고 90억원을 빌렸어요.')
+assert.ok(pledge.points[1]!.includes('19.15% → 0%'))
+
+// 지분 매각 계약 (아이비젼웍스)
+const sale = toEasy('지분매각계약', { seller: '길기재', buyer: '주식회사 티엘홀딩스', shares: '1,500,000', price: '10,000', amount: '15,000,000,000', ratio: '21.77' })
+assert.equal(sale.summary, '최대주주(길기재)가 지분을 주식회사 티엘홀딩스에게 150억원에 넘기기로 계약했어요.')
 
 // zip 아닌 응답(DART 오류 XML)은 null
 assert.equal(unzipFirst(Buffer.from('<result><status>014</status></result>')), null)
