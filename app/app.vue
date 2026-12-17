@@ -21,8 +21,8 @@ article { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 1
 .head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .badge { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: #eef0ff; color: #4747d1; white-space: nowrap; }
 .summary { margin: 10px 0 6px; font-size: 17px; font-weight: 600; }
-.summary a { color: inherit; text-decoration: none; }
-.summary a:hover { text-decoration: underline; }
+.summary a, .head a { color: inherit; text-decoration: none; }
+.summary a:hover, .head a:hover { text-decoration: underline; }
 ul { margin: 0 0 10px; padding-left: 18px; color: #374151; font-size: 14px; }
 li + li { margin-top: 2px; }
 a.src { font-size: 13px; color: #6b7280; text-decoration: none; word-break: keep-all; }

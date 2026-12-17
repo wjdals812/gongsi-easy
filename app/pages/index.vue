@@ -69,7 +69,7 @@ useHead({ title: '공시 쉬운말' })
     >
       <div class="head">
         <span class="badge">{{ d.type }}</span>
-        <strong>{{ d.corp_name }}</strong>
+        <strong><NuxtLink :to="`/stock/${d.stock_code}`">{{ d.corp_name }}</NuxtLink></strong>
       </div>
       <p class="summary">
         <NuxtLink :to="`/d/${d.rcept_no}`">

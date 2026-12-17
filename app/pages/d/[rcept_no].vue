@@ -29,7 +29,11 @@ useHead({ title: () => (d.value ? `${d.value.corp_name} ${d.value.type} — 공�
         <div class="head">
           <span class="badge">{{ d.type }}</span>
           <strong>{{ d.corp_name }}</strong>
-          <span class="meta">{{ d.stock_code }} · {{ dateText }}</span>
+          <NuxtLink
+            class="meta"
+            :to="`/stock/${d.stock_code}`"
+          >{{ d.stock_code }}</NuxtLink>
+          <span class="meta">· {{ dateText }}</span>
         </div>
         <h1>{{ d.summary }}</h1>
       </header>

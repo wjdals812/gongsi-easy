@@ -46,6 +46,7 @@ export async function db() {
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     CREATE INDEX IF NOT EXISTS disclosures_filed_at ON disclosures (filed_at);
+    CREATE INDEX IF NOT EXISTS disclosures_stock_code ON disclosures (stock_code);
   `)
   await ready
   return d
