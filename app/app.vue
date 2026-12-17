@@ -1,5 +1,8 @@
 <script setup lang="ts">
-useHead({ htmlAttrs: { lang: 'ko' } })
+useHead({
+  htmlAttrs: { lang: 'ko' },
+  link: [{ rel: 'stylesheet', href: 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css' }],
+})
 </script>
 
 <template>
@@ -7,38 +10,77 @@ useHead({ htmlAttrs: { lang: 'ko' } })
 </template>
 
 <style>
+/* 공통 디자인 값. 화면에서는 색·둥글기를 직접 적지 말고 이 변수를 쓴다 */
+:root {
+  --bg: #f2f4f6;        /* 바탕 회색 */
+  --card: #fff;         /* 카드·섹션 */
+  --text: #191f28;      /* 제목·본문 */
+  --text-2: #4e5968;    /* 보조 글 */
+  --text-3: #8b95a1;    /* 날짜·안내 */
+  --line: #e5e8eb;      /* 구분선 */
+  --blue: #3182f6;      /* 강조 (선택·링크) */
+  --blue-bg: #e8f3ff;   /* 강조 옅은 바탕 (유형 배지) */
+  --warn: #b25e09;
+  --warn-bg: #fff6e5;
+  --radius: 20px;       /* 카드 */
+  --radius-s: 12px;     /* 입력·안내 */
+}
+
 * { box-sizing: border-box; }
-body { margin: 0; background: #f4f5f7; color: #1d2330; font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; line-height: 1.55; }
-main { max-width: 640px; margin: 0 auto; padding: 24px 16px 64px; }
-h1 { margin: 0; font-size: 24px; }
-.sub { margin: 4px 0 16px; color: #6b7280; font-size: 14px; }
-input[type=date] { font: inherit; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; }
-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; }
-nav button { font: inherit; font-size: 14px; padding: 6px 12px; border: 1px solid #d1d5db; border-radius: 999px; background: #fff; cursor: pointer; }
-nav button[aria-pressed=true] { background: #1d2330; color: #fff; border-color: #1d2330; }
-.msg { color: #6b7280; text-align: center; padding: 40px 0; }
-article { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
-.head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.badge { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: #eef0ff; color: #4747d1; white-space: nowrap; }
-.summary { margin: 10px 0 6px; font-size: 17px; font-weight: 600; }
-.summary a, .head a { color: inherit; text-decoration: none; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  line-height: 1.6; letter-spacing: -0.01em;
+  word-break: keep-all; overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 600px; margin: 0 auto; padding: 32px 20px 80px; }
+h1 { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.35; letter-spacing: -0.03em; }
+.sub { margin: 6px 0 20px; color: var(--text-3); font-size: 14px; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+
+input[type=date] {
+  font: inherit; font-size: 15px; font-weight: 600; color: var(--text);
+  padding: 10px 14px; border: 0; border-radius: var(--radius-s); background: var(--card);
+}
+
+/* 유형 고르기: 모바일에서 옆으로 밀기 */
+nav { display: flex; gap: 8px; margin: 20px -20px 16px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; }
+nav::-webkit-scrollbar { display: none; }
+nav button {
+  flex: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--text-2);
+  padding: 8px 14px; border: 0; border-radius: 999px; background: var(--card); cursor: pointer;
+}
+nav button[aria-pressed=true] { background: var(--blue); color: #fff; }
+
+.msg { color: var(--text-3); text-align: center; padding: 56px 0; }
+
+/* 공시 카드 */
+article { background: var(--card); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 12px; }
+.head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--text-2); }
+.head strong { font-weight: 600; }
+.badge { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: var(--blue-bg); color: var(--blue); white-space: nowrap; }
+.summary { margin: 10px 0 8px; font-size: 18px; font-weight: 700; line-height: 1.45; letter-spacing: -0.02em; }
+.summary a, .head a { text-decoration: none; }
 .summary a:hover, .head a:hover { text-decoration: underline; }
-ul { margin: 0 0 10px; padding-left: 18px; color: #374151; font-size: 14px; }
-li + li { margin-top: 2px; }
-a.src { font-size: 13px; color: #6b7280; text-decoration: none; word-break: keep-all; }
-a.src:hover { text-decoration: underline; }
+ul { margin: 0 0 12px; padding-left: 18px; color: var(--text-2); font-size: 15px; }
+li + li { margin-top: 4px; }
+li::marker { color: var(--text-3); }
+a.src { font-size: 13px; color: var(--text-3); text-decoration: none; }
+a.src:hover { color: var(--blue); }
 
 /* 상세 */
-.back { display: inline-block; margin-bottom: 16px; font-size: 14px; color: #6b7280; text-decoration: none; }
-.back:hover { color: #1d2330; }
-.meta { font-size: 13px; color: #6b7280; }
-.detail h1 { margin: 12px 0 8px; font-size: 22px; line-height: 1.45; }
-section { background: #fff; border-radius: 12px; padding: 16px; margin: 12px 0; }
-section h2 { margin: 0 0 10px; font-size: 15px; color: #6b7280; }
-section ul { margin: 0; font-size: 15px; }
-dl { margin: 0; font-size: 14px; }
+.back { display: inline-block; margin-bottom: 20px; font-size: 15px; font-weight: 600; color: var(--text-2); text-decoration: none; }
+.back:hover { color: var(--text); }
+.meta { font-size: 13px; color: var(--text-3); text-decoration: none; }
+.detail h1 { margin: 12px 0 8px; font-size: 24px; }
+section { background: var(--card); border-radius: var(--radius); padding: 22px; margin: 12px 0; }
+section h2 { margin: 0 0 12px; font-size: 17px; font-weight: 700; }
+section ul { margin: 0; }
+dl { margin: 0; font-size: 15px; }
 dt { font-weight: 600; }
-dd { margin: 2px 0 12px; color: #374151; }
+dd { margin: 2px 0 14px; color: var(--text-2); }
 dd:last-child { margin-bottom: 0; }
-.note { font-size: 14px; color: #92400e; background: #fffbeb; border-radius: 8px; padding: 10px 12px; }
+.note { font-size: 14px; color: var(--warn); background: var(--warn-bg); border-radius: var(--radius-s); padding: 12px 14px; }
 </style>
