@@ -86,8 +86,11 @@ const BUILDERS: Record<string, (r: DartRow) => Easy> = {
     if (text(r.aq_pp)) points.push(`목적: ${text(r.aq_pp)}`)
     if (text(r.aq_mth)) points.push(`방법: ${text(r.aq_mth)}`)
     points.push('회사가 사들인 주식은 시장에 도는 물량에서 빠져요.')
+    const free = cnt && /무상/.test(r.aq_mth ?? '') // 무상수증: 돈 없이 넘겨받음
     return {
-      summary: cnt && amt ? `회사가 자기 회사 주식 ${shares(cnt)}를 ${won(amt)}어치 사들여요.` : TYPE_INFO.자기주식취득.summary,
+      summary: free
+        ? `회사가 자기 회사 주식 ${shares(cnt)}를 돈을 내지 않고 넘겨받아요(무상수증).`
+        : cnt && amt ? `회사가 자기 회사 주식 ${shares(cnt)}를 ${won(amt)}어치 사들여요.` : TYPE_INFO.자기주식취득.summary,
       points,
     }
   },
@@ -183,9 +186,9 @@ const BUILDERS: Record<string, (r: DartRow) => Easy> = {
 /** 유형별 데이터 출처(api: 정형 API, doc: 원문 파싱)와, 데이터가 없을 때의 기본 설명 */
 export const TYPE_INFO: Record<string, { re: RegExp, api?: string, doc?: boolean, summary: string, points: string[] }> = {
   유상증자: { re: /유상증자결정/, api: 'piicDecsn', doc: true, summary: '주식을 새로 찍어서 돈을 모아요.', points: ['기존 주주 몫이 묽어질 수 있어요. 원문에서 새 주식 수와 모으는 금액을 확인해 보세요.'] },
-  전환사채: { re: /전환사채권발행결정/, api: 'cvbdIsDecsn', summary: '지금은 빚이지만 나중에 주식으로 바뀔 수 있는 채권(전환사채)을 발행해요.', points: ['주식으로 바뀌면 기존 주주 몫이 묽어질 수 있어요.'] },
-  자기주식취득: { re: /자기주식취득결정/, api: 'tsstkAqDecsn', summary: '회사가 자기 회사 주식을 사들여요.', points: ['회사가 사들인 주식은 시장에 도는 물량에서 빠져요.'] },
-  자기주식처분: { re: /자기주식처분결정/, api: 'tsstkDpDecsn', summary: '회사가 가지고 있던 자기 주식을 내놓아요.', points: [] },
+  전환사채: { re: /전환사채권발행결정/, api: 'cvbdIsDecsn', doc: true, summary: '지금은 빚이지만 나중에 주식으로 바뀔 수 있는 채권(전환사채)을 발행해요.', points: ['주식으로 바뀌면 기존 주주 몫이 묽어질 수 있어요.'] },
+  자기주식취득: { re: /자기주식취득결정/, api: 'tsstkAqDecsn', doc: true, summary: '회사가 자기 회사 주식을 사들여요.', points: ['회사가 사들인 주식은 시장에 도는 물량에서 빠져요.'] },
+  자기주식처분: { re: /자기주식처분결정/, api: 'tsstkDpDecsn', doc: true, summary: '회사가 가지고 있던 자기 주식을 내놓아요.', points: [] },
   공급계약: { re: /공급계약체결/, doc: true, summary: '큰 판매·공급 계약을 맺었어요.', points: ['계약 금액이 최근 매출의 몇 %인지가 핵심이에요. 원문의 "매출액 대비" 항목을 확인해 보세요.'] },
   // 최대주주 관련: 보고서명이 서로 겹치므로 구체적인 것부터 검사 (객체 키 순서 = 검사 순서)
   지분매각취소: { re: /최대주주변경을수반하는주식양수도계약해제/, doc: true, summary: '최대주주를 바꾸려던 주식 매매 계약이 없던 일이 됐어요.', points: [] },

@@ -91,6 +91,37 @@ export const DOC_CODES: Record<string, Record<string, string>> = {
     fdpp_etc: 'FND_USE3',
     ic_mthn: 'CI_MTH',
   },
+  전환사채: {
+    bd_fta: 'DNM_SUM',
+    cv_prc: 'EXE_PRC',
+    cvisstk_cnt: 'STK_CNT',
+    cvisstk_tisstk_vs: 'STK_RT',
+    cvrqpd_bgd: 'SB_BGN_DT',
+    bd_intr_ex: 'PRFT_RATE',
+    bd_intr_sf: 'LST_RTN_RT',
+    bd_mtd: 'EXP_DT',
+    bdis_mthn: 'ISSU_MTH',
+  },
+  자기주식취득: {
+    aqpln_stk_ostk: 'ACQ_OSTK',
+    aqpln_prc_ostk: 'ACQ_OSTK_PRC',
+    aqexpd_bgd: 'ACQ_BGN',
+    aqexpd_edd: 'ACQ_END',
+    aq_pp: 'ACQ_PPS',
+    aq_mth: 'ACQ_MTH',
+  },
+  // ponytail: 장내 매도(dp_m_mkt)는 대응 코드가 불분명해 뺌. 장내 매도 처분 원문을 확인하면 추가
+  자기주식처분: {
+    dppln_stk_ostk: 'SEL_OSTK',
+    dppln_prc_ostk: 'SEL_OSTK_PRC',
+    dpstk_prc_ostk: 'SEL_OSTK_SPRC',
+    dpprpd_bgd: 'SEL_BGN',
+    dpprpd_edd: 'SEL_END',
+    dp_pp: 'SEL_PPS',
+    dp_m_ovtm: 'SEL_MTH_OVT',
+    dp_m_otc: 'SEL_MTH_OMRK',
+    dp_m_etc: 'SEL_MTH_ETC',
+  },
 }
 
 const plain = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()

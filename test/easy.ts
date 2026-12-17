@@ -96,6 +96,15 @@ assert.equal(pce.summary, '새 주식 964,000주를 찍어 24.1억원을 모아�
 assert.ok(pce.points.includes('돈 쓰는 곳: 빚 갚는 데(채무상환) 24.1억원'))
 assert.equal(parseCodes('<TE ACODE="CST_CNT">1</TE>', DOC_CODES.유상증자!).fix_reason, '') // 정정 표 없음
 
+// 전환사채·자기주식 원문도 같은 코드 방식 (엑스페릭스·하츠 12/15~16 구조)
+const cbDoc = toEasy('전환사채', parseCodes('<TE ACODE="DNM_SUM">3,000,000,000</TE><TE ACODE="EXE_PRC">1,939</TE><TE ACODE="STK_CNT">1,547,189</TE><TE ACODE="STK_RT">4.07</TE><TU AUNIT="ISSU_MTH">사모</TU>', DOC_CODES.전환사채!))
+assert.equal(cbDoc.summary, cb.summary)
+assert.ok(cbDoc.points.some(p => p.includes('1,547,189주') && p.includes('4.07%')))
+assert.equal(toEasy('자기주식처분', parseCodes('<TE ACODE="SEL_OSTK">13,132</TE><TE ACODE="SEL_OSTK_PRC">34,996,780</TE><TE ACODE="SEL_MTH_ETC">13,132</TE>', DOC_CODES.자기주식처분!)).summary, '회사가 가지고 있던 자기 주식 13,132주를 3,500만원어치 내놓아요.')
+
+// 무상수증은 금액이 "-" (케이옥션 12/2)
+assert.equal(toEasy('자기주식취득', { aqpln_stk_ostk: '50,000', aqpln_prc_ostk: '-', aq_mth: '무상수증' }).summary, '회사가 자기 회사 주식 50,000주를 돈을 내지 않고 넘겨받아요(무상수증).')
+
 // 정정 표 첫 줄이 가로로 합친 안내문이면 건너뜀 (아이에이 12/8)
 assert.equal(parseCodes(corrXml('일정 변경').replace('<TBODY>', '<TBODY><TR><TD COLSPAN="4">※ 정정 사항은 굵은 글씨</TD></TR>'), DOC_CODES.유상증자!).fix_reason, '일정 변경')
 
