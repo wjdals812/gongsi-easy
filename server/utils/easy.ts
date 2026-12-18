@@ -234,6 +234,22 @@ export const TERMS: Record<string, [string, string][]> = {
   ],
   주식담보해제: [MAJOR, ['주식담보대출', '가진 주식을 금융회사에 맡기고 돈을 빌리는 거예요.']],
 }
+
+/** 상세 화면 "원문 → 쉬운말" 비교용 원문 숫자. 라벨은 DART 양식 이름, 순서는 양식 순서. 숫자를 바꿔 말하는 유형만 */
+const RAW: Record<string, [string, string][]> = {
+  유상증자: [['nstk_ostk_cnt', '신주의 종류와 수 - 보통주식(주)'], ['nstk_estk_cnt', '신주의 종류와 수 - 기타주식(주)'],
+    ['fdpp_fclt', '자금조달의 목적 - 시설자금(원)'], ['fdpp_bsninh', '자금조달의 목적 - 영업양수자금(원)'], ['fdpp_op', '자금조달의 목적 - 운영자금(원)'],
+    ['fdpp_dtrp', '자금조달의 목적 - 채무상환자금(원)'], ['fdpp_ocsa', '자금조달의 목적 - 타법인 증권 취득자금(원)'], ['fdpp_etc', '자금조달의 목적 - 기타자금(원)']],
+  전환사채: [['bd_fta', '사채의 권면총액(원)'], ['cv_prc', '전환가액(원/주)'], ['cvisstk_cnt', '전환에 따라 발행할 주식수']],
+  자기주식취득: [['aqpln_stk_ostk', '취득예정주식 - 보통주식(주)'], ['aqpln_prc_ostk', '취득예정금액 - 보통주식(원)']],
+  자기주식처분: [['dppln_stk_ostk', '처분예정주식 - 보통주식(주)'], ['dppln_prc_ostk', '처분예정금액 - 보통주식(원)']],
+  공급계약: [['amount', '계약금액(원)'], ['sales', '최근매출액(원)'], ['ratio', '매출액대비(%)']],
+  지분매각계약: [['amount', '양수도대금(원)']],
+  주식담보계약: [['debt', '채무(차입)금액 총액(원)']],
+}
+export const rawOf = (type: string, row: DartRow | null): [string, string][] =>
+  row ? (RAW[type] ?? []).filter(([k]) => num(row[k]) !== null).map(([k, label]) => [label, row[k]!.trim()]) : []
+
 export const FIX_TERM: [string, string] = ['정정 공시', '이미 낸 공시의 내용을 고쳐서 다시 낸 공시예요.']
 
 /** 보고서명 → 유형 (없으면 null). 철회·자회사 공시는 설명이 달라 제외 */

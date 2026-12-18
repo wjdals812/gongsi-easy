@@ -33,6 +33,8 @@ useSeoMeta({
   --text-2: #4e5968;    /* 보조 글 */
   --text-3: #8b95a1;    /* 날짜·안내 */
   --line: #e5e8eb;      /* 구분선 */
+  --line-strong: #d1d6db; /* 서류 표 칸 선 (상세 화면 공시 원문) */
+  --cell: #f9fafb;      /* 서류 표 항목 칸 */
   --blue: #3182f6;      /* 강조 (선택·링크) */
   --blue-bg: #e8f3ff;   /* 강조 옅은 바탕 (유형 배지) */
   --warn: #b25e09;
@@ -50,7 +52,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 main { max-width: 600px; margin: 0 auto; padding: 32px 20px 80px; }
-h1 { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.35; letter-spacing: -0.03em; }
+h1 { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.35; letter-spacing: -0.03em; text-wrap: balance; }
 .sub { margin: 6px 0 20px; color: var(--text-3); font-size: 14px; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
@@ -76,7 +78,7 @@ article { background: var(--card); border-radius: var(--radius); padding: 20px 2
 .head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--text-2); }
 .head strong { font-weight: 600; }
 .badge { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: var(--blue-bg); color: var(--blue); white-space: nowrap; }
-.summary { margin: 10px 0 8px; font-size: 18px; font-weight: 700; line-height: 1.45; letter-spacing: -0.02em; }
+.summary { margin: 10px 0 8px; font-size: 18px; font-weight: 700; line-height: 1.45; letter-spacing: -0.02em; text-wrap: pretty; } /* 끝말만 다음 줄로 떨어지지 않게 */
 .summary a, .head a { text-decoration: none; }
 .summary a:hover, .head a:hover { text-decoration: underline; }
 ul { margin: 0 0 12px; padding-left: 18px; color: var(--text-2); font-size: 15px; }

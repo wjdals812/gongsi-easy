@@ -8,5 +8,9 @@ export default defineEventHandler(async (event) => {
   if (!r) throw createError({ statusCode: 404, message: '공시를 찾을 수 없어요' })
 
   const item = toItem(r)
-  return { ...item, terms: [...(TERMS[item.type] ?? []), ...(item.report_nm.includes('정정') ? [FIX_TERM] : [])] }
+  return {
+    ...item,
+    raw: rawOf(item.type, r.raw_json ? JSON.parse(r.raw_json) : null), // 원문 숫자 그대로 (쉬운말과 비교)
+    terms: [...(TERMS[item.type] ?? []), ...(item.report_nm.includes('정정') ? [FIX_TERM] : [])],
+  }
 })

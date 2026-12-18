@@ -34,15 +34,29 @@ useSeoMeta({
       <header class="detail">
         <div class="head">
           <span class="badge">{{ d.type }}</span>
-          <strong>{{ d.corp_name }}</strong>
-          <NuxtLink
-            class="meta"
-            :to="`/stock/${d.stock_code}`"
-          >{{ d.stock_code }}</NuxtLink>
-          <span class="meta">· {{ dateText }}</span>
+          <strong><NuxtLink :to="`/stock/${d.stock_code}`">{{ d.corp_name }}</NuxtLink></strong>
+          <span class="meta">{{ d.stock_code }} · {{ dateText }}</span>
         </div>
         <h1>{{ d.summary }}</h1>
       </header>
+
+      <!-- 쉬운말이 나온 원문 숫자 그대로. 카드는 다른 섹션과 같고, 안의 표만 서류처럼 각지게 -->
+      <section v-if="d.raw.length">
+        <h2>공시 원문</h2>
+        <table class="raw">
+          <tbody>
+            <tr
+              v-for="[label, value] in d.raw"
+              :key="label"
+            >
+              <th scope="row">
+                {{ label }}
+              </th>
+              <td>{{ value }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
 
       <section v-if="d.points.length">
         <h2>핵심 내용</h2>
@@ -77,12 +91,15 @@ useSeoMeta({
 
       <section>
         <h2>원문</h2>
+        <p class="report">
+          {{ d.report_nm }}
+        </p>
         <a
-          class="src"
+          class="dart"
           :href="d.url"
           target="_blank"
           rel="noopener"
-        >{{ d.report_nm }} — DART에서 보기 →</a>
+        >DART에서 원문 보기</a>
       </section>
 
       <p class="sub">
@@ -91,3 +108,17 @@ useSeoMeta({
     </template>
   </main>
 </template>
+
+<style scoped>
+/* 원문 숫자 표: DART 서류처럼 각지고 칸이 나뉜 모양 */
+.raw { width: 100%; border-collapse: collapse; font-size: 14px; }
+.raw th, .raw td { padding: 10px 12px; border: 1px solid var(--line-strong); }
+.raw th { width: 50%; text-align: left; font-weight: 400; color: var(--text-2); background: var(--cell); }
+.raw td { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.report { margin: 0 0 14px; font-size: 15px; color: var(--text-2); }
+.dart {
+  display: block; text-align: center; padding: 14px; border-radius: var(--radius-s);
+  background: var(--blue-bg); color: var(--blue); font-size: 15px; font-weight: 600; text-decoration: none;
+}
+.dart:hover { filter: brightness(0.97); }
+</style>

@@ -75,30 +75,30 @@ useSeoMeta({
         v-for="d in list"
         :key="d.rcept_no"
       >
-      <div class="head">
-        <span class="badge">{{ d.type }}</span>
-        <strong>{{ d.corp_name }}</strong>
-        <span class="meta">{{ dateText(d.rcept_dt) }}</span>
-      </div>
-      <p class="summary">
-        <NuxtLink :to="`/d/${d.rcept_no}`">
-          {{ d.summary }}
-        </NuxtLink>
-      </p>
-      <ul v-if="d.points.length">
-        <li
-          v-for="p in d.points"
-          :key="p"
-        >
-          {{ p }}
-        </li>
-      </ul>
-      <a
-        class="src"
-        :href="d.url"
-        target="_blank"
-        rel="noopener"
-      >{{ d.report_nm }} 원문 보기 →</a>
+        <!-- 회사명은 화면 제목에 있으니 카드에는 날짜만 -->
+        <div class="head">
+          <span class="badge">{{ d.type }}</span>
+          <span>{{ dateText(d.rcept_dt) }}</span>
+        </div>
+        <p class="summary">
+          <NuxtLink :to="`/d/${d.rcept_no}`">
+            {{ d.summary }}
+          </NuxtLink>
+        </p>
+        <ul v-if="d.points.length">
+          <li
+            v-for="p in d.points"
+            :key="p"
+          >
+            {{ p }}
+          </li>
+        </ul>
+        <a
+          class="src"
+          :href="d.url"
+          target="_blank"
+          rel="noopener"
+        >{{ d.report_nm }} 원문 보기</a>
       </article>
     </template>
   </main>

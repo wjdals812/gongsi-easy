@@ -1,7 +1,7 @@
 // 실행: npm test  (node 가 타입만 지우고 바로 실행)
 // 샘플 행은 2026-12-15~16 실제 DART 응답에서 필요한 필드만 옮긴 것
 import assert from 'node:assert/strict'
-import { num, TERMS, toEasy, TYPE_INFO, typeOf, won } from '../server/utils/easy.ts'
+import { num, rawOf, TERMS, toEasy, TYPE_INFO, typeOf, won } from '../server/utils/easy.ts'
 import { dartError, DOC_CODES, DOC_FIELDS, parseCodes, parseDoc, unzipFirst } from '../server/utils/doc.ts'
 
 assert.equal(num('3,000,000,000'), 3e9)
@@ -140,5 +140,10 @@ assert.ok(dpMkt.points.includes('방법: 장내 매도'))
 
 // 모든 유형에 용어 풀이가 있음 (새 유형 추가 시 빠뜨리지 않게)
 for (const t of Object.keys(TYPE_INFO)) assert.ok(TERMS[t]?.length, `용어 풀이 없음: ${t}`)
+
+// 원문 숫자: 저장된 문자열 그대로, 빈값·"-"는 빼고 DART 양식 순서대로
+assert.deepEqual(rawOf('공급계약', { ratio: '9.71', amount: '1,208,833,248,000', sales: '-' }), [['계약금액(원)', '1,208,833,248,000'], ['매출액대비(%)', '9.71']])
+assert.deepEqual(rawOf('최대주주변경', { before_nm: 'A' }), [])
+assert.deepEqual(rawOf('유상증자', null), [])
 
 console.log('ok')
